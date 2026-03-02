@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Our Little Secret Keeper</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: "Comic Sans MS", cursive, sans-serif;
+            text-align: center;
+            padding: 20px;
+            margin:0;
+            display: flex;
+            justify-content: center;
+            background: linear-gradient(120deg, #ffe6ee, #fff0f5, #fffaf0);
+        }
+
+        .container {
+            width: 95%;
+            max-width: 700px;
+            margin: auto;
+        }
+
+        input[type="password"], textarea {
+            padding: 16px;
+            font-size: 1.5rem;
+            border-radius: 12px;
+            border: 2px solid #ff66aa;
+            margin: 12px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffb6c1;
+            color: #800040;
+            border: 2px solid #ff66aa;
+            border-radius: 12px;
+            padding: 14px 30px;
+            margin: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-align: center;
+            user-select: none;
+        }
+
+        .btn:hover {
+            background: #ff66aa;
+            color: #fff;
+        }
+
+        .copied {
+            color: #ff3366;
+            font-size: 18px;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        #realDecoder, #fakeDecoder, #passwordScreen, #secondPasswordScreen {
+            padding: 35px;
+            border-radius: 18px;
+        }
+
+        #realDecoder {
+            background: linear-gradient(120deg, #ffe6ee, #fff0f5, #fffaf0);
+            min-height: 550px;
+        }
+
+        #fakeDecoder {
+            background: #ffffff;
+            min-height: 450px;
+        }
+
+        #passwordScreen, #secondPasswordScreen {
+            background: linear-gradient(120deg, #ffc1cc, #ffe0f0, #fff0f5);
+        }
+
+        h1 {
+            color: #ff3366;
+            text-shadow: 2px 2px #fff;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.7rem; }
+            .btn { font-size: 1.3rem; padding: 12px 25px; }
+            input[type="password"], textarea { font-size: 1.3rem; padding: 14px; }
+            p { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- First password -->
+    <div id="passwordScreen">
+        <h1>Enter First Password</h1>
+        <input type="password" id="passwordInput1" placeholder="6-digit password" maxlength="6">
+        <br>
+        <div class="btn" onclick="checkFirstPassword()">Next</div>
+    </div>
+
+    <!-- Second password -->
+    <div id="secondPasswordScreen" style="display:none;">
+        <h1>Enter Second Password</h1>
+        <input type="password" id="passwordInput2" placeholder="6-digit password" maxlength="6">
+        <br>
+        <div class="btn" onclick="checkSecondPassword()">Unlock</div>
+    </div>
+
+    <!-- Real decoder -->
+    <div id="realDecoder" style="display:none;">
+        <h1>Our Little Secret Keeper</h1>
+        <p>
+        Follow these simple steps to use <strong>Our Secret Keeper</strong>:<br><br>
+        1. Open <strong>Google Lens</strong> on your phone (or install it from the Play Store <a href="https://play.google.com/store/apps/details?id=com.google.ar.lens&hl=en&pli=1" target="_blank">here</a>). Use the <strong>camera feature</strong> to scan your text from paper.<br>
+        2. Copy the extracted text and paste it into the box below.<br>
+        3. Click <strong>Secretify</strong> to encode your message, or click <strong>Reveal</strong> to decode a message.<br>
+        4. Copy your result using the Copy button.<br>
+        5. When done scanning text, click the button below to open Google Lens again if needed.
+        </p>
+
+        <!-- Button to open Google Lens -->
+        <div class="btn" onclick="window.open('https://play.google.com/store/apps/details?id=com.google.ar.lens&hl=en&pli=1', '_blank')">
+            Open Google Lens
+        </div>
+
+        <textarea id="inputText" placeholder="Type your secret here..." style="height: 200px;"></textarea>
+        <br>
+        <div class="btn" onclick="secretify()">Secretify</div>
+        <div class="btn" onclick="reveal()">Reveal</div>
+        <br>
+        <div class="btn" onclick="copyJS()">Copy</div>
+        <p class="copied" id="copyMsg"></p>
+        <textarea id="outputText" placeholder="Your result will appear here..." style="height: 200px;"></textarea>
+    </div>
+
+    <!-- Fake decoder -->
+    <div id="fakeDecoder" style="display:none;">
+        <h1>EN-DE Coder</h1>
+        <textarea id="fakeInput" placeholder="Type something..." style="height: 200px;"></textarea>
+        <br>
+        <div class="btn" onclick="fakeSecretify()">Secretify</div>
+        <div class="btn" onclick="fakeReveal()">Reveal</div>
+        <br>
+        <div class="btn" onclick="copyJSFake()">Copy</div>
+        <textarea id="fakeOutput" placeholder="Result appears here..." style="height: 200px;"></textarea>
+    </div>
+
+</div>
+
+<script>
+const password1 = "164239";
+const password2 = "147258";
+let firstEntered = "";
+
+function checkFirstPassword() {
+    const input1 = document.getElementById("passwordInput1").value;
+    if(input1 === password1 || input1 === password2){
+        firstEntered = input1;
+        document.getElementById("passwordScreen").style.display = "none";
+        document.getElementById("secondPasswordScreen").style.display = "block";
+    } else {
+        document.getElementById("passwordScreen").style.display = "none";
+        document.getElementById("fakeDecoder").style.display = "block";
+    }
+}
+
+function checkSecondPassword() {
+    const input2 = document.getElementById("passwordInput2").value;
+    if((firstEntered === password1 && input2 === password2) || 
+       (firstEntered === password2 && input2 === password1)){
+        document.getElementById("secondPasswordScreen").style.display = "none";
+        document.getElementById("realDecoder").style.display = "block";
+    } else {
+        document.getElementById("secondPasswordScreen").style.display = "none";
+        document.getElementById("fakeDecoder").style.display = "block";
+    }
+}
+
+function cipher(text, shift){
+    let result = "";
+    for(let i=0;i<text.length;i++){
+        let char = text[i];
+        if(char.match(/[a-z]/i)){
+            let code = text.charCodeAt(i);
+            if(code>=65 && code<=90) char = String.fromCharCode(((code-65+shift+26)%26)+65);
+            else if(code>=97 && code<=122) char = String.fromCharCode(((code-97+shift+26)%26)+97);
+        }
+        result += char;
+    }
+    return result;
+}
+
+function secretify(){ 
+    const text = document.getElementById("inputText").value;
+    document.getElementById("outputText").value = cipher(text,2);
+}
+function reveal(){ 
+    const text = document.getElementById("inputText").value;
+    document.getElementById("outputText").value = cipher(text,-2);
+}
+
+function fakeSecretify(){ 
+    const text = document.getElementById("fakeInput").value;
+    document.getElementById("fakeOutput").value = cipher(text,3);
+}
+function fakeReveal(){ 
+    const text = document.getElementById("fakeInput").value;
+    document.getElementById("fakeOutput").value = cipher(text,-3);
+}
+
+function copyJS(){
+    const output = document.getElementById("outputText").value;
+    navigator.clipboard.writeText(output);
+    const msg = document.getElementById("copyMsg");
+    msg.innerText="Copied!";
+    setTimeout(()=>{msg.innerText="";},1500);
+}
+
+function copyJSFake(){
+    const output = document.getElementById("fakeOutput").value;
+    navigator.clipboard.writeText(output);
+    alert("Copied!");
+}
+</script>
+
+</body>
+</html>
